@@ -2,6 +2,12 @@ import random
 import pygame
 from ElementoJogo import ElementoJogo
 
+VIDAS_ASTEROIDE = 1
+VELOCIDADE_MINIMA = 2
+VELOCIDADE_MAXIMA = 5
+ALTURA_MINIMA_SURGIMENTO = -150
+ALTURA_MAXIMA_SURGIMENTO = -50
+
 
 class Asteroid(ElementoJogo):
     def __init__(self, largura_tela, altura_tela, velocidade=5, cor=(200, 50, 50)):
@@ -20,13 +26,21 @@ class Asteroid(ElementoJogo):
         self.iniciar_status()
 
     def iniciar_status(self):
-        # =========================================================================
-        # TODO 3 (Alunos):
-        # - Sortear uma posição X aleatória dentro dos limites da tela
-        # - Posicionar o Y acima da tela (ex: entre -150 e -50)
-        # - Sortear uma velocidade de queda aleatória (ex: entre 3 e 7)
-        # =========================================================================
-        pass
+        """Sorteia uma nova posição acima da tela e a velocidade de queda."""
+        self.rect.x = random.randint(0, self.largura_tela - self.rect.width)
+        self.rect.y = random.randint(ALTURA_MINIMA_SURGIMENTO, ALTURA_MAXIMA_SURGIMENTO)
+        self.velocidade = random.randint(VELOCIDADE_MINIMA, VELOCIDADE_MAXIMA)
+        self.vidas = VIDAS_ASTEROIDE
+
+    def atingir(self):
+        """Aplica o dano de um tiro. Retorna True quando o asteroide é destruído."""
+        self.vidas -= 1
+
+        if self.vidas <= 0:
+            self.iniciar_status()
+            return True
+
+        return False
 
     def mover(self):
         self.rect.y += self.velocidade

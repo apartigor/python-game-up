@@ -3,6 +3,8 @@ from ElementoJogo import ElementoJogo
 
 LARGURA_TIRO = 4
 ALTURA_TIRO = 12
+VELOCIDADE_TIRO = 10
+LIMITE_TIROS = 5
 COR_TIRO = (255, 255, 255)
 
 
@@ -49,6 +51,9 @@ class Nave(ElementoJogo):
 
     def atirar(self):
         """Cria um projétil na ponta da nave e guarda na lista de tiros ativos."""
+        if len(self.tiros) >= LIMITE_TIROS:
+            return
+
         tiro = pygame.Rect(
             self.rect.centerx - LARGURA_TIRO // 2,
             self.rect.top,
@@ -58,12 +63,12 @@ class Nave(ElementoJogo):
         self.tiros.append(tiro)
 
     def atualizar_tiros(self):
-        # =========================================================================
-        # TODO 2 (Alunos):
-        # - Mover cada tiro da lista para cima (diminuir tiro.y)
-        # - Remover da lista os tiros que saírem pelo topo da tela (tiro.bottom < 0)
-        # =========================================================================
-        pass
+        """Sobe cada tiro e remove da lista os que saem pelo topo da tela."""
+        for tiro in self.tiros[:]:
+            tiro.y -= VELOCIDADE_TIRO
+
+            if tiro.bottom < 0:
+                self.tiros.remove(tiro)
 
     def atualizar(self):
         self.mover()
