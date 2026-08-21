@@ -1,6 +1,11 @@
 import pygame
 from ElementoJogo import ElementoJogo
 
+LARGURA_TIRO = 4
+ALTURA_TIRO = 12
+COR_TIRO = (255, 255, 255)
+
+
 class Nave(ElementoJogo):
     def __init__(self, largura_tela, altura_tela, velocidade=6, cor=(0, 255, 100)):
         # Inicializa a classe base com posição inicial centralizada embaixo
@@ -43,11 +48,14 @@ class Nave(ElementoJogo):
             self.rect.right = self.largura_tela
 
     def atirar(self):
-        # =========================================================================
-        # TODO 1 (Alunos): Criar um projétil (pygame.Rect) saindo da ponta da nave
-        # (ex: largura 4, altura 10) e adicioná-lo à lista self.tiros
-        # =========================================================================
-        pass
+        """Cria um projétil na ponta da nave e guarda na lista de tiros ativos."""
+        tiro = pygame.Rect(
+            self.rect.centerx - LARGURA_TIRO // 2,
+            self.rect.top,
+            LARGURA_TIRO,
+            ALTURA_TIRO
+        )
+        self.tiros.append(tiro)
 
     def atualizar_tiros(self):
         # =========================================================================
@@ -72,4 +80,4 @@ class Nave(ElementoJogo):
 
         # Desenha os tiros ativos na cor branca
         for tiro in self.tiros:
-            pygame.draw.rect(tela, (255, 255, 255), tiro)
+            pygame.draw.rect(tela, COR_TIRO, tiro)
