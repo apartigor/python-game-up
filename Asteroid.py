@@ -13,7 +13,7 @@ ALTURA_MAXIMA_SURGIMENTO = -50
 
 CORES_DANO = [
     (140, 140, 150),
-    (215, 130, 45), 
+    (215, 130, 45),
     (205, 55, 45)
 ]
 
@@ -47,19 +47,20 @@ class Asteroid(ElementoJogo):
 
     def sortear_formato(self):
         """Sorteia o polígono irregular e as crateras da rocha."""
-        self.fatores_raio = [
-            random.uniform(1 - IRREGULARIDADE, 1 + IRREGULARIDADE)
-            for _ in range(QUANTIDADE_VERTICES)
-        ]
+        self.fatores_raio = []
 
-        self.crateras = [
-            (
-                random.uniform(0, 2 * math.pi),
-                random.uniform(0.15, 0.50),
-                random.uniform(0.11, 0.20)
+        for _ in range(QUANTIDADE_VERTICES):
+            self.fatores_raio.append(
+                random.uniform(1 - IRREGULARIDADE, 1 + IRREGULARIDADE)
             )
-            for _ in range(QUANTIDADE_CRATERAS)
-        ]
+
+        self.crateras = []
+
+        for _ in range(QUANTIDADE_CRATERAS):
+            angulo = random.uniform(0, 2 * math.pi)
+            distancia = random.uniform(0.15, 0.50)
+            tamanho = random.uniform(0.11, 0.20)
+            self.crateras.append((angulo, distancia, tamanho))
 
     def iniciar_status(self):
         """Sorteia nova posição acima da tela, velocidade, formato e reseta o dano."""
@@ -139,7 +140,7 @@ class Asteroid(ElementoJogo):
             pygame.draw.circle(tela, cor_buraco, posicao, raio_cratera)
 
     def desenhar_explosao(self, tela):
-        """Desenha o nucleo, a onda de choque e os estilhacos da destruicao."""
+        """Desenha o núcleo, a onda de choque e os estilhaços da destruição."""
         progresso = 1 - self.timer_explosao / FRAMES_EXPLOSAO
         cor = misturar(COR_EXPLOSAO_INICIO, COR_EXPLOSAO_FIM, progresso)
         centro = self.centro_explosao

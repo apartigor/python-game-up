@@ -111,7 +111,7 @@ class Nave(ElementoJogo):
                 ])
 
     def desenhar_asas(self, tela, cor_asa):
-        """Desenha as asas enflechadas e os canhoes nas pontas."""
+        """Desenha as asas enflechadas e os canhões nas pontas."""
         topo = self.rect.top
         centro_x = self.rect.centerx
         largura = self.rect.width
@@ -133,14 +133,14 @@ class Nave(ElementoJogo):
             pygame.draw.rect(tela, CORES_CHAMA[1], (canhao.x, canhao.y, canhao.width, 3))
 
     def desenhar_tiros(self, tela):
-        """Desenha cada projetil com um nucleo branco e um brilho ao redor."""
+        """Desenha cada projétil com um núcleo branco e um brilho ao redor."""
         for tiro in self.tiros:
             pygame.draw.rect(tela, escurecer(self.cor, 0.8), tiro.inflate(4, 4), border_radius=3)
             pygame.draw.rect(tela, COR_TIRO, tiro, border_radius=2)
 
     def desenhar(self, tela):
-        # Polimorfismo: a nave e montada com varios poligonos (casco, asas,
-        # canhoes, cabine e propulsores) em vez de um triangulo simples.
+        # Polimorfismo: a nave é montada com vários polígonos (casco, asas,
+        # canhões, cabine e propulsores) em vez de um triângulo simples.
         topo = self.rect.top
         centro_x = self.rect.centerx
         largura = self.rect.width
@@ -170,7 +170,7 @@ class Nave(ElementoJogo):
         ])
         pygame.draw.polygon(tela, cor_escura, casco, width=2)
 
-        # Cabine 
+        # Cabine
         cabine = pygame.Rect(0, 0, largura * 0.26, altura * 0.32)
         cabine.center = (centro_x, topo + altura * 0.45)
         pygame.draw.ellipse(tela, escurecer(COR_COCKPIT, 0.5), cabine)

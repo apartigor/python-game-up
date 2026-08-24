@@ -42,7 +42,7 @@ DURACAO_PULSO = 60
 
 
 class Hud:
-    """Mostra a pontuacao, as vidas, o recorde e as telas de pausa e fim de jogo."""
+    """Mostra a pontuação, as vidas, o recorde e as telas de pausa e fim de jogo."""
 
     def __init__(self, largura_tela, altura_tela):
         self.largura_tela = largura_tela
@@ -55,7 +55,7 @@ class Hud:
         self.reiniciar()
 
     def reiniciar(self):
-        """Zera os efeitos, mas mantem o recorde da sessao."""
+        """Zera os efeitos, mas mantém o recorde da sessão."""
         self.pontos = 0
         self.flutuantes = []
         self.combo = 0
@@ -78,7 +78,7 @@ class Hud:
         )
 
     def multiplicador(self):
-        """Valor atual do combo, de 1x ate 5x."""
+        """Valor atual do combo, de 1x até 5x."""
         if self.timer_combo <= 0:
             return 1
 
@@ -100,7 +100,7 @@ class Hud:
         self.timer_combo = FRAMES_COMBO
 
         self.flutuantes.append({
-            "texto": "+" + str(ganho),
+            "texto": f"+{ganho}",
             "x": posicao[0],
             "y": posicao[1],
             "timer": FRAMES_FLUTUANTE,
@@ -110,13 +110,13 @@ class Hud:
         return ganho
 
     def registrar_dano(self):
-        """Colisao com a nave: derruba o combo e pisca o painel de vermelho."""
+        """Colisão com a nave: derruba o combo e pisca o painel de vermelho."""
         self.combo = 0
         self.timer_combo = 0
         self.timer_dano = FRAMES_DANO
 
     def bateu_recorde(self):
-        """Indica se a partida atual ja superou o recorde anterior da sessao."""
+        """Indica se a partida atual já superou o recorde anterior da sessão."""
         return self.recorde_anterior > 0 and self.recorde > self.recorde_anterior
 
     def cor_pulso(self):
@@ -165,7 +165,7 @@ class Hud:
         pygame.draw.rect(tela, cor_borda, rect, width=ESCALA_PIXEL)
 
     def desenhar_icone_nave(self, tela, x, y, cor):
-        """Miniatura da nave usada como icone de vida."""
+        """Miniatura da nave usada como ícone de vida."""
         pygame.draw.polygon(tela, cor, [
             (x + 9, y),
             (x + 18, y + 18),
@@ -185,7 +185,7 @@ class Hud:
         rotulo = self.texto_pixel("PONTOS", COR_ROTULO)
         tela.blit(rotulo, (rect.x + MARGEM, rect.y + 9))
 
-        numero = self.texto_pixel("%06d" % self.pontos, COR_PONTOS, titulo=True)
+        numero = self.texto_pixel(f"{self.pontos:06d}", COR_PONTOS, titulo=True)
         self.desenhar_centralizado(tela, numero, rect.centerx, rect.y + 48)
 
     def desenhar_vidas(self, tela, vidas, total):
@@ -196,7 +196,7 @@ class Hud:
         rotulo = self.texto_pixel("VIDAS", COR_ROTULO)
         self.desenhar_centralizado(tela, rotulo, rect.centerx, rect.y + 9)
 
-        # Ultima vida pisca para avisar o perigo
+        # Última vida pisca para avisar o perigo
         piscando = vidas == 1 and (self.frame // 15) % 2 == 0
         base_x = rect.centerx - (LARGURA_ICONE_VIDA * total) // 2
         base_y = rect.centery + 6
@@ -215,7 +215,7 @@ class Hud:
         if self.timer_recorde > 0:
             texto = self.texto_pixel("NOVO RECORDE!", self.cor_pulso())
         else:
-            texto = self.texto_pixel("RECORDE %06d" % self.recorde, COR_RECORDE)
+            texto = self.texto_pixel(f"RECORDE {self.recorde:06d}", COR_RECORDE)
 
         self.desenhar_centralizado(tela, texto, self.largura_tela // 2, MARGEM + 33)
 
@@ -227,7 +227,7 @@ class Hud:
         centro_x = self.largura_tela // 2
         topo = MARGEM + ALTURA_PAINEL + 9
 
-        texto = self.texto_pixel("COMBO X%d" % self.multiplicador(), cor)
+        texto = self.texto_pixel(f"COMBO X{self.multiplicador()}", cor)
         self.desenhar_centralizado(tela, texto, centro_x, topo)
 
         # Barra que esvazia mostrando quanto falta para o combo expirar
@@ -252,7 +252,7 @@ class Hud:
         self.desenhar_combo(tela)
 
     def desenhar_pausa(self, tela, opcoes, selecionada):
-        """Escurece a partida e mostra o menu com a opcao atual destacada."""
+        """Escurece a partida e mostra o menu com a opção atual destacada."""
         veu = pygame.Surface((self.largura_tela, self.altura_tela))
         veu.set_alpha(160)
         veu.fill((0, 0, 0))
@@ -267,7 +267,7 @@ class Hud:
 
         for indice, opcao in enumerate(opcoes):
             if indice == selecionada:
-                texto = self.texto_pixel("> %s <" % opcao, COR_PONTOS)
+                texto = self.texto_pixel(f"> {opcao} <", COR_PONTOS)
             else:
                 texto = self.texto_pixel(opcao, COR_ROTULO)
 
@@ -281,10 +281,10 @@ class Hud:
         if self.bateu_recorde():
             aviso = self.texto_pixel("NOVO RECORDE!", self.cor_pulso())
         else:
-            aviso = self.texto_pixel("RECORDE %06d" % self.recorde, COR_RECORDE)
+            aviso = self.texto_pixel(f"RECORDE {self.recorde:06d}", COR_RECORDE)
 
         titulo = self.texto_pixel("GAME OVER", COR_GAME_OVER, titulo=True)
-        marcador = self.texto_pixel("PONTOS %06d" % pontos, COR_PONTOS)
+        marcador = self.texto_pixel(f"PONTOS {pontos:06d}", COR_PONTOS)
         dica = self.texto_pixel("PRESSIONE R", COR_ROTULO)
 
         self.desenhar_centralizado(tela, titulo, rect.centerx, rect.y + 24)
