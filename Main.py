@@ -9,6 +9,9 @@ FPS = 60
 QUANTIDADE_ASTEROIDES = 4
 VIDAS_INICIAIS = 3
 COR_FUNDO = (15, 15, 25)
+OPCAO_RETOMAR = "RETOMAR"
+OPCAO_SAIR = "SAIR DO JOGO"
+OPCOES_PAUSA = [OPCAO_RETOMAR, OPCAO_SAIR]
 
 
 class Jogo:
@@ -25,6 +28,7 @@ class Jogo:
         self.pontos = 0
         self.vidas = VIDAS_INICIAIS
         self.estado = "jogando"
+        self.opcao_pausa = 0
 
         # Elementos do jogo
         self.hud = Hud(self.largura, self.altura)
@@ -44,6 +48,30 @@ class Jogo:
         for asteroide in self.asteroides:
             asteroide.iniciar_status()
 
+    def pausar(self):
+        self.estado = "pausado"
+        self.opcao_pausa = 0
+        self.nave.vel_x = 0
+
+    def confirmar_pausa(self):
+        if OPCOES_PAUSA[self.opcao_pausa] == OPCAO_SAIR:
+            self.rodando = False
+        else:
+            self.estado = "jogando"
+
+    def processar_evento_pausa(self, evento):
+        if evento.type != pygame.KEYDOWN:
+            return
+
+        if evento.key == pygame.K_ESCAPE:
+            self.estado = "jogando"
+        elif evento.key in (pygame.K_UP, pygame.K_w, pygame.K_LEFT, pygame.K_a):
+            self.opcao_pausa = (self.opcao_pausa - 1) % len(OPCOES_PAUSA)
+        elif evento.key in (pygame.K_DOWN, pygame.K_s, pygame.K_RIGHT, pygame.K_d):
+            self.opcao_pausa = (self.opcao_pausa + 1) % len(OPCOES_PAUSA)
+        elif evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+            self.confirmar_pausa()
+
     def processar_eventos(self):
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
@@ -51,7 +79,12 @@ class Jogo:
 
             match self.estado:
                 case "jogando":
-                    self.nave.processar_evento(evento)
+                    if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+                        self.pausar()
+                    else:
+                        self.nave.processar_evento(evento)
+                case "pausado":
+                    self.processar_evento_pausa(evento)
                 case "game_over":
                     if evento.type == pygame.KEYDOWN and evento.key == pygame.K_r:
                         self.reiniciar()
@@ -76,6 +109,9 @@ class Jogo:
                     self.estado = "game_over"
 
     def atualizar(self):
+        if self.estado == "pausado":
+            return
+
         self.hud.atualizar(self.pontos)
 
         if self.estado != "jogando":
@@ -97,7 +133,9 @@ class Jogo:
 
         self.hud.desenhar(self.tela, self.vidas, VIDAS_INICIAIS)
 
-        if self.estado == "game_over":
+        if self.estado == "pausado":
+            self.hud.desenhar_pausa(self.tela, OPCOES_PAUSA, self.opcao_pausa)
+        elif self.estado == "game_over":
             self.hud.desenhar_game_over(self.tela, self.pontos)
 
         pygame.display.flip()

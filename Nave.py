@@ -8,6 +8,8 @@ LARGURA_TIRO = 4
 ALTURA_TIRO = 12
 VELOCIDADE_TIRO = 10
 LIMITE_TIROS = 5
+COR_NAVE = (225, 45, 55)
+COR_ASA = (255, 190, 45)
 COR_TIRO = (255, 255, 255)
 COR_COCKPIT = (120, 220, 255)
 COR_CANHAO = (200, 205, 215)
@@ -15,7 +17,7 @@ CORES_CHAMA = [(255, 240, 150), (255, 170, 40), (255, 90, 30)]
 
 
 class Nave(ElementoJogo):
-    def __init__(self, largura_tela, altura_tela, velocidade=6, cor=(0, 255, 100)):
+    def __init__(self, largura_tela, altura_tela, velocidade=6, cor=COR_NAVE):
         # Inicializa a classe base com posição inicial centralizada embaixo
         super().__init__(
             x=largura_tela // 2 - 20,
@@ -148,7 +150,7 @@ class Nave(ElementoJogo):
         cor_clara = clarear(self.cor, 0.45)
 
         self.desenhar_propulsores(tela)
-        self.desenhar_asas(tela, cor_escura)
+        self.desenhar_asas(tela, COR_ASA)
 
         # Casco principal
         casco = [
