@@ -1,6 +1,7 @@
 import pygame
 from Nave import Nave
 from Asteroid import Asteroid
+from Hud import Hud
 
 LARGURA_TELA = 800
 ALTURA_TELA = 600
@@ -8,8 +9,6 @@ FPS = 60
 QUANTIDADE_ASTEROIDES = 4
 VIDAS_INICIAIS = 3
 COR_FUNDO = (15, 15, 25)
-COR_TEXTO = (240, 240, 240)
-COR_GAME_OVER = (255, 80, 80)
 
 
 class Jogo:
@@ -27,10 +26,8 @@ class Jogo:
         self.vidas = VIDAS_INICIAIS
         self.estado = "jogando"
 
-        self.fonte = pygame.font.SysFont("arial", 22)
-        self.fonte_titulo = pygame.font.SysFont("arial", 48, True)
-
         # Elementos do jogo
+        self.hud = Hud(self.largura, self.altura)
         self.nave = Nave(self.largura, self.altura)
         self.asteroides = []
 
@@ -42,6 +39,7 @@ class Jogo:
         self.vidas = VIDAS_INICIAIS
         self.estado = "jogando"
         self.nave = Nave(self.largura, self.altura)
+        self.hud.reiniciar()
 
         for asteroide in self.asteroides:
             asteroide.iniciar_status()
@@ -65,18 +63,21 @@ class Jogo:
                     self.nave.tiros.remove(tiro)
 
                     if asteroide.atingir():
-                        self.pontos += 1
+                        self.pontos += self.hud.registrar_destruicao(asteroide.centro_explosao)
 
                     break
 
             if self.nave.rect.colliderect(asteroide.rect):
                 asteroide.iniciar_status()
                 self.vidas -= 1
+                self.hud.registrar_dano()
 
                 if self.vidas <= 0:
                     self.estado = "game_over"
 
     def atualizar(self):
+        self.hud.atualizar(self.pontos)
+
         if self.estado != "jogando":
             return
 
@@ -87,17 +88,6 @@ class Jogo:
 
         self.checar_colisoes()
 
-    def desenhar_painel(self):
-        painel = self.fonte.render(f"Pontos: {self.pontos}    Vidas: {self.vidas}", True, COR_TEXTO)
-        self.tela.blit(painel, (10, 10))
-
-    def desenhar_game_over(self):
-        titulo = self.fonte_titulo.render("GAME OVER", True, COR_GAME_OVER)
-        aviso = self.fonte.render("Pressione R para jogar novamente", True, COR_TEXTO)
-
-        self.tela.blit(titulo, (self.largura // 2 - titulo.get_width() // 2, self.altura // 2 - 50))
-        self.tela.blit(aviso, (self.largura // 2 - aviso.get_width() // 2, self.altura // 2 + 20))
-
     def desenhar(self):
         self.tela.fill(COR_FUNDO)
         self.nave.desenhar(self.tela)
@@ -105,10 +95,10 @@ class Jogo:
         for asteroide in self.asteroides:
             asteroide.desenhar(self.tela)
 
-        self.desenhar_painel()
+        self.hud.desenhar(self.tela, self.vidas, VIDAS_INICIAIS)
 
         if self.estado == "game_over":
-            self.desenhar_game_over()
+            self.hud.desenhar_game_over(self.tela, self.pontos)
 
         pygame.display.flip()
 
